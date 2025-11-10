@@ -1,0 +1,24 @@
+# FlashCardy Course - Cursor AI Rules
+
+This project uses organized rule files to maintain consistency and best practices.
+
+## Rule Files
+Please follow all guidelines in the `.cursor/rules/` directory:
+- `general.md` - General development practices and code quality
+- `nextjs.md` - Next.js specific conventions and patterns
+- `ui-components.md` - shadcn/ui usage and component guidelines
+- `styling.md` - Tailwind CSS and styling conventions
+- `project-structure.md` - File organization and architecture
+- `database.md` - Database interactions using Drizzle ORM
+- `auth.md` - Authentication with Clerk and data access security
+
+## Priority
+When making decisions, prioritize:
+1. User experience and accessibility
+2. Code maintainability and readability
+3. Performance and best practices
+4. Consistency with existing patterns
+
+## Questions?
+If a situation isn't covered by the rules, ask the user for clarification rather than making assumptions.
+
