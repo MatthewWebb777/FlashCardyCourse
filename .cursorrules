@@ -10,6 +10,7 @@ Please follow all guidelines in the `.cursor/rules/` directory:
 - `styling.md` - Tailwind CSS and styling conventions
 - `project-structure.md` - File organization and architecture
 - `database.md` - Database interactions using Drizzle ORM
+- `data-handling-patterns.md` - Query organization and data fetching patterns
 - `auth.md` - Authentication with Clerk and data access security
 
 ## Priority

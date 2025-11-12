@@ -1,7 +1,17 @@
 # UI Component Rules - shadcn/ui
 
+## CRITICAL: UI Component Policy
+**ONLY shadcn/ui components should be used for UI in this project.**
+
+### Absolute Rules:
+- ❌ **NO custom UI components** should be created in this project
+- ❌ **NO custom buttons, inputs, cards, modals, or any UI elements**
+- ❌ **NO third-party UI libraries** (Material-UI, Chakra, Ant Design, etc.)
+- ✅ **ONLY use shadcn/ui components** from `@/components/ui/`
+- ✅ **ALL UI must come from shadcn/ui** - if you need a component, install it with `npx shadcn@latest add <component>`
+
 ## Philosophy
-shadcn/ui is the **PRIMARY** UI component library for this project. It provides beautiful, accessible, and customizable components built on Radix UI primitives.
+shadcn/ui is the **ONLY** UI component library for this project. It provides beautiful, accessible, and customizable components built on Radix UI primitives.
 
 ## Initial Setup
 
@@ -96,6 +106,36 @@ Common shadcn components to use:
 - **DON'T**: Modify files in `src/components/ui/` directly
 - **DON'T**: Install alternative UI libraries (Material-UI, Chakra, etc.)
 - **DON'T**: Recreate components that shadcn already provides
+- **DON'T**: Create custom buttons, inputs, or any UI elements - use shadcn/ui
+
+## Clerk Authentication Components
+**CRITICAL**: All Clerk sign-in and sign-up buttons MUST use modal mode.
+
+### Required Pattern:
+```typescript
+import { SignInButton, SignUpButton } from "@clerk/nextjs";
+import { Button } from "@/components/ui/button";
+
+// ✅ CORRECT - Using modal mode with shadcn Button
+<SignInButton mode="modal">
+  <Button>Sign In</Button>
+</SignInButton>
+
+<SignUpButton mode="modal">
+  <Button variant="outline">Sign Up</Button>
+</SignUpButton>
+
+// ❌ WRONG - Not using modal mode
+<SignInButton>
+  <Button>Sign In</Button>
+</SignInButton>
+```
+
+### Rules:
+- **ALWAYS** use `mode="modal"` for `SignInButton` and `SignUpButton`
+- **ALWAYS** wrap Clerk buttons with shadcn/ui `Button` component
+- **NEVER** create custom sign-in/sign-up forms
+- **NEVER** use redirect mode or custom pages for authentication
 
 ## Theming
 - Theme colors are defined in `src/app/globals.css`
@@ -127,7 +167,7 @@ export function MyComponent() {
 
 ### ❌ Bad
 ```typescript
-// Don't create custom buttons when shadcn has one
+// DON'T create custom buttons when shadcn has one
 export function MyComponent() {
   return (
     <div className="rounded-md bg-blue-500 px-4 py-2">
@@ -135,5 +175,26 @@ export function MyComponent() {
     </div>
   )
 }
+
+// DON'T create any custom UI components
+export function CustomCard({ children }) {
+  return (
+    <div className="border rounded p-4">
+      {children}
+    </div>
+  )
+}
+
+// DON'T use Clerk buttons without modal mode
+<SignInButton>
+  <button>Sign In</button>
+</SignInButton>
 ```
+
+## Enforcement
+If you need a UI component:
+1. **Check if shadcn/ui has it**: Visit https://ui.shadcn.com
+2. **Install it**: Run `npx shadcn@latest add <component-name>`
+3. **Use it**: Import from `@/components/ui/<component-name>`
+4. **If shadcn doesn't have it**: Ask the user before creating custom UI
 

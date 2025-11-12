@@ -1,6 +1,16 @@
-import { clerkMiddleware } from '@clerk/nextjs/server'
+import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
+import { NextResponse } from 'next/server'
 
-export default clerkMiddleware()
+const isHomeRoute = createRouteMatcher(['/'])
+
+export default clerkMiddleware(async (auth, req) => {
+  const { userId } = await auth()
+  
+  // Redirect authenticated users from home page to dashboard
+  if (userId && isHomeRoute(req)) {
+    return NextResponse.redirect(new URL('/dashboard', req.url))
+  }
+})
 
 export const config = {
   matcher: [
