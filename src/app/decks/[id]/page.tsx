@@ -4,7 +4,7 @@ import { getDeckByIdAndUserId, getCardsByDeckId } from "@/db/queries";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { notFound } from "next/navigation";
-import { CardItem } from "./card-item";
+import { SortableCardList } from "./sortable-card-list";
 import { DeckHeader } from "./deck-header";
 
 interface DeckPageProps {
@@ -43,16 +43,32 @@ export default async function DeckPage({ params }: DeckPageProps) {
           </Button>
         </Link>
 
-        <h1 className="text-4xl font-bold mb-2">{deck.title}</h1>
-        {deck.description && (
-          <p className="text-muted-foreground mb-4">{deck.description}</p>
-        )}
-
-        <div className="my-8 p-4 border rounded-lg bg-card">
-          <p className="text-lg">📚 Total Cards: {deckCards.length}</p>
+        <div className="flex justify-between items-start mb-8">
+          <div className="flex-1">
+            <DeckHeader deck={deck} />
+          </div>
+          <Button asChild className="ml-4 mt-1">
+            <Link href={`/decks/${deck.id}/study`}>Study Now</Link>
+          </Button>
         </div>
 
-        <h2 className="text-2xl font-semibold mb-4">Cards</h2>
+        <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="p-4 border rounded-lg bg-card">
+            <div className="text-2xl font-bold">{deckCards.length}</div>
+            <div className="text-sm text-muted-foreground">Total Cards</div>
+          </div>
+          <div className="p-4 border rounded-lg bg-card">
+            <div className="text-2xl font-bold">0</div>
+            <div className="text-sm text-muted-foreground">Cards Mastered</div>
+          </div>
+        </div>
+
+        <div className="mb-4 flex justify-between items-center">
+          <h2 className="text-2xl font-semibold">Cards</h2>
+          <Button variant="outline" asChild>
+            <Link href={`/decks/${deck.id}/cards/new`}>Add Card</Link>
+          </Button>
+        </div>
 
         {deckCards.length === 0 ? (
           <div className="text-center py-12 border rounded-lg bg-card">
@@ -65,26 +81,7 @@ export default async function DeckPage({ params }: DeckPageProps) {
             </Button>
           </div>
         ) : (
-          <div className="space-y-4">
-            {deckCards.map((card) => (
-              <div key={card.id} className="p-6 border rounded-lg bg-card">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <div className="text-sm font-medium text-muted-foreground mb-2">
-                      Front
-                    </div>
-                    <div className="text-lg">{card.front}</div>
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium text-muted-foreground mb-2">
-                      Back
-                    </div>
-                    <div className="text-lg">{card.back}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <SortableCardList initialCards={deckCards} deckId={deck.id} />
         )}
       </div>
     </div>
