@@ -37,15 +37,6 @@ export const createDeck = async (data: {
   return result[0];
 };
 
-export const getDeckById = async (deckId: number) => {
-  const result = await db
-    .select()
-    .from(decks)
-    .where(eq(decks.id, deckId))
-    .limit(1);
-  return result[0] || null;
-};
-
 export const getDeckByIdAndUserId = async (deckId: number, userId: string) => {
   const result = await db
     .select()
@@ -167,8 +158,10 @@ export const getStudySessionsByDeck = async (
   return await db
     .select()
     .from(studySessions)
-    .where(eq(studySessions.userId, userId))
-    .where(eq(studySessions.deckId, deckId))
+    .where(and(
+      eq(studySessions.userId, userId),
+      eq(studySessions.deckId, deckId)
+    ))
     .orderBy(desc(studySessions.completedAt));
 };
 

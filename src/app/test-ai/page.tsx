@@ -2,9 +2,9 @@ import { checkAIConfigured } from "@/app/actions/ai-actions";
 
 export default async function TestAIPage() {
   const config = await checkAIConfigured();
-  const hasKey = !!process.env.GEMINI_API_KEY;
-  const keyPreview = process.env.GEMINI_API_KEY 
-    ? `${process.env.GEMINI_API_KEY.substring(0, 10)}...` 
+  const hasKey = !!process.env.OPENAI_API_KEY;
+  const keyPreview = process.env.OPENAI_API_KEY 
+    ? `${process.env.OPENAI_API_KEY.substring(0, 10)}...` 
     : "Not set";
 
   return (
@@ -16,7 +16,7 @@ export default async function TestAIPage() {
           <h2 className="font-semibold mb-2">Environment Variable Check</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <span>GEMINI_API_KEY exists:</span>
+              <span>OPENAI_API_KEY exists:</span>
               <span className={hasKey ? "text-green-600" : "text-red-600"}>
                 {hasKey ? "✅ Yes" : "❌ No"}
               </span>
@@ -38,9 +38,9 @@ export default async function TestAIPage() {
           <div className="p-4 bg-destructive/10 border border-destructive rounded-lg">
             <h3 className="font-semibold text-destructive mb-2">❌ API Key Not Found</h3>
             <ol className="list-decimal list-inside space-y-2 text-sm">
-              <li>Get your free key at: <a href="https://aistudio.google.com/app/apikey" className="underline" target="_blank">Google AI Studio</a></li>
+              <li>Get your API key at: <a href="https://platform.openai.com/api-keys" className="underline" target="_blank">OpenAI Platform</a></li>
               <li>Create <code className="bg-black/10 px-1 rounded">.env.local</code> in project root</li>
-              <li>Add: <code className="bg-black/10 px-1 rounded">GEMINI_API_KEY=your_key_here</code></li>
+              <li>Add: <code className="bg-black/10 px-1 rounded">OPENAI_API_KEY=your_key_here</code></li>
               <li>Restart your dev server: <code className="bg-black/10 px-1 rounded">npm run dev</code></li>
               <li>Refresh this page</li>
             </ol>

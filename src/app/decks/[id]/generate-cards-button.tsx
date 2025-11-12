@@ -1,125 +1,145 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { generateCardsForDeckAction } from "@/app/actions/ai-actions";
+import { Sparkles, Loader2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useRouter } from "next/navigation";
 
 interface GenerateCardsButtonProps {
   deckId: number;
+  deckTitle: string;
+  deckDescription: string | null;
+  count?: number;
 }
 
-export function GenerateCardsButton({ deckId }: GenerateCardsButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function GenerateCardsButton({ 
+  deckId, 
+  deckTitle,
+  deckDescription,
+  count = 20 
+}: GenerateCardsButtonProps) {
+  const router = useRouter();
   const [isGenerating, setIsGenerating] = useState(false);
-  const [cardCount, setCardCount] = useState(10);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [showValidationDialog, setShowValidationDialog] = useState(false);
 
   const handleGenerate = async () => {
-    setIsGenerating(true);
-    setError(null);
-    setSuccess(null);
-
-    const result = await generateCardsForDeckAction(deckId, cardCount);
-
-    if (result.success) {
-      setSuccess(result.message || `Generated ${result.count} cards!`);
-      setTimeout(() => {
-        setIsOpen(false);
-        setSuccess(null);
-      }, 2000);
-    } else {
-      setError(result.error || "Failed to generate cards");
+    // Validate that deck has both title and description
+    if (!deckTitle.trim() || !deckDescription?.trim()) {
+      setShowValidationDialog(true);
+      return;
     }
 
-    setIsGenerating(false);
+    setIsGenerating(true);
+    setMessage(null);
+    
+    try {
+      const result = await generateCardsForDeckAction(deckId, count);
+      
+      if (result.success) {
+        setMessage({
+          type: "success",
+          text: result.message || `Successfully generated ${result.count} cards!`,
+        });
+      } else {
+        setMessage({
+          type: "error",
+          text: result.error || "Failed to generate cards",
+        });
+      }
+    } catch (error) {
+      console.error("Error generating cards:", error);
+      setMessage({
+        type: "error",
+        text: "An unexpected error occurred while generating cards",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
-  if (!isOpen) {
-    return (
-      <Button
-        variant="outline"
-        onClick={() => setIsOpen(true)}
-        className="gap-2"
-      >
-        <Sparkles className="h-4 w-4" />
-        Generate Cards with AI
-      </Button>
-    );
-  }
+  const handleEditDeck = () => {
+    setShowValidationDialog(false);
+    // Navigate to edit page or you could implement inline editing
+    router.push(`/decks/${deckId}`);
+  };
 
   return (
-    <div className="border rounded-lg p-4 space-y-4 bg-gradient-to-br from-primary/5 to-primary/10">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-primary" />
-          <h3 className="font-semibold">Generate Cards with AI</h3>
-        </div>
+    <>
+      <div className="flex flex-col gap-2">
         <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setIsOpen(false)}
+          onClick={handleGenerate}
           disabled={isGenerating}
+          variant="outline"
+          className="gap-2"
         >
-          Cancel
+          {isGenerating ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Generating {count} cards...
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-4 w-4" />
+              Generate {count} Cards with AI
+            </>
+          )}
         </Button>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="aiCardCount">Number of cards to generate</Label>
-        <div className="flex items-center gap-4">
-          <Input
-            id="aiCardCount"
-            type="number"
-            min={5}
-            max={50}
-            value={cardCount}
-            onChange={(e) => setCardCount(parseInt(e.target.value) || 10)}
-            disabled={isGenerating}
-            className="w-24"
-          />
-          <span className="text-sm text-muted-foreground">(5-50 cards)</span>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          ✨ AI will create {cardCount} new educational flashcards based on your deck's topic
-        </p>
-      </div>
-
-      {success && (
-        <div className="p-3 text-sm text-primary bg-primary/10 border border-primary rounded-md">
-          {success}
-        </div>
-      )}
-
-      {error && (
-        <div className="p-3 text-sm text-destructive bg-destructive/10 border border-destructive rounded-md">
-          {error}
-        </div>
-      )}
-
-      <Button
-        onClick={handleGenerate}
-        disabled={isGenerating}
-        className="w-full"
-      >
-        {isGenerating ? (
-          <>Generating {cardCount} cards...</>
-        ) : (
-          <>
-            <Sparkles className="h-4 w-4 mr-2" />
-            Generate {cardCount} Cards
-          </>
+        
+        {message && (
+          <div
+            className={`text-sm px-3 py-2 rounded-md ${
+              message.type === "success"
+                ? "text-green-700 bg-green-50 border border-green-200"
+                : "text-destructive bg-destructive/10 border border-destructive"
+            }`}
+          >
+            {message.text}
+          </div>
         )}
-      </Button>
+      </div>
 
-      <p className="text-xs text-muted-foreground text-center">
-        This uses free AI and typically takes 10-15 seconds
-      </p>
-    </div>
+      <AlertDialog open={showValidationDialog} onOpenChange={setShowValidationDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Description Required for AI Generation</AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <p>
+                To generate high-quality flashcards, the AI needs context about your deck.
+              </p>
+              <p className="font-semibold">
+                Please add a description to your deck before using AI generation.
+              </p>
+              <div className="mt-4 p-3 bg-muted rounded-md text-sm">
+                <p className="font-semibold mb-1">Tips for a good description:</p>
+                <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                  <li>Specify the topic or subject area</li>
+                  <li>Mention the difficulty level (beginner, intermediate, advanced)</li>
+                  <li>Include any specific focus areas or themes</li>
+                  <li>Example: "Basic Spanish verbs in present tense for beginners"</li>
+                </ul>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleEditDeck}>
+              Add Description
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
-
-

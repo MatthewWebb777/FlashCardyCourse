@@ -1,8 +1,10 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import OpenAI from "openai";
 import { z } from "zod";
 
-// Initialize Gemini AI
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+// Initialize OpenAI
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY || "",
+});
 
 // Validation schema for generated cards
 const GeneratedCardsSchema = z.object({
@@ -15,7 +17,7 @@ const GeneratedCardsSchema = z.object({
 });
 
 /**
- * Generate flashcards using Google Gemini AI (Free tier)
+ * Generate flashcards using OpenAI
  * 
  * @param topic - The main topic/title for the flashcards
  * @param description - Optional additional context
@@ -27,17 +29,9 @@ export async function generateFlashcards(
   description: string | undefined,
   count: number = 10
 ): Promise<Array<{ front: string; back: string }>> {
-  if (!process.env.GEMINI_API_KEY) {
-    throw new Error("GEMINI_API_KEY is not configured");
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("OPENAI_API_KEY is not configured");
   }
-
-  // Use Gemini 1.5 Flash with version number
-  const model = genAI.getGenerativeModel({
-    model: "models/gemini-1.5-flash-001",
-    generationConfig: {
-      temperature: 0.7,
-    },
-  });
 
   const prompt = `Generate ${count} educational flashcards about "${topic}".
 ${description ? `Additional context: ${description}` : ""}
@@ -61,11 +55,30 @@ Return ONLY valid JSON in this exact format (no markdown, no additional text):
 Generate exactly ${count} cards.`;
 
   try {
-    console.log("📡 Sending request to Gemini AI...");
-    const result = await model.generateContent(prompt);
-    console.log("✓ Received response from Gemini");
+    console.log("📡 Sending request to OpenAI...");
+    const completion = await openai.chat.completions.create({
+      model: "gpt-3.5-turbo",
+      messages: [
+        {
+          role: "system",
+          content: "You are a helpful educational assistant that generates flashcards. Always respond with valid JSON only.",
+        },
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+      temperature: 0.7,
+      response_format: { type: "json_object" },
+    });
+
+    console.log("✓ Received response from OpenAI");
     
-    const content = result.response.text();
+    const content = completion.choices[0]?.message?.content;
+    if (!content) {
+      throw new Error("No content received from OpenAI");
+    }
+
     console.log("Raw AI response length:", content.length);
     console.log("First 200 chars:", content.substring(0, 200));
 
@@ -84,7 +97,7 @@ Generate exactly ${count} cards.`;
 
     return parsed.cards.slice(0, count); // Return exactly the requested count
   } catch (error) {
-    console.error("❌ Gemini AI error:", error);
+    console.error("❌ OpenAI error:", error);
     if (error instanceof Error) {
       console.error("Error details:", {
         message: error.message,
@@ -102,13 +115,17 @@ Generate exactly ${count} cards.`;
  */
 export async function testAIConnection(): Promise<boolean> {
   try {
-    if (!process.env.GEMINI_API_KEY) {
+    if (!process.env.OPENAI_API_KEY) {
       return false;
     }
     
-    const model = genAI.getGenerativeModel({ model: "models/gemini-1.5-flash-001" });
-    const result = await model.generateContent("Say 'OK' if you're working");
-    return !!result.response.text();
+    const completion = await openai.chat.completions.create({
+      model: "gpt-3.5-turbo",
+      messages: [{ role: "user", content: "Say 'OK' if you're working" }],
+      max_tokens: 10,
+    });
+
+    return !!completion.choices[0]?.message?.content;
   } catch {
     return false;
   }

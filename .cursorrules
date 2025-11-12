@@ -12,6 +12,7 @@ Please follow all guidelines in the `.cursor/rules/` directory:
 - `database.md` - Database interactions using Drizzle ORM
 - `data-handling-patterns.md` - Query organization and data fetching patterns
 - `auth.md` - Authentication with Clerk and data access security
+- `ai-integration.md` - AI features using OpenAI for flashcard generation
 
 ## Priority
 When making decisions, prioritize:

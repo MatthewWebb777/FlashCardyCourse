@@ -40,11 +40,11 @@ export async function generateCardsForDeckAction(
     console.log(`✓ User authenticated: ${userId}`);
 
     // Check if AI is configured
-    if (!process.env.GEMINI_API_KEY) {
-      console.error("❌ GEMINI_API_KEY not found in environment");
+    if (!process.env.OPENAI_API_KEY) {
+      console.error("❌ OPENAI_API_KEY not found in environment");
       return {
         success: false,
-        error: "AI is not configured. Please add GEMINI_API_KEY to your environment variables.",
+        error: "AI is not configured. Please add OPENAI_API_KEY to your environment variables.",
       };
     }
     console.log("✓ AI key configured");
@@ -101,8 +101,8 @@ export async function generateCardsForDeckAction(
     console.error("❌ AI generation error:", error);
     
     if (error instanceof z.ZodError) {
-      console.error("Validation error:", error.errors);
-      return { success: false, error: error.errors[0].message };
+      console.error("Validation error:", error.issues);
+      return { success: false, error: error.issues[0].message };
     }
     
     if (error instanceof Error) {
@@ -112,7 +112,7 @@ export async function generateCardsForDeckAction(
       });
       return {
         success: false,
-        error: error.message.includes("GEMINI_API_KEY")
+        error: error.message.includes("OPENAI_API_KEY")
           ? "AI service is not configured. Please set up your API key."
           : `Failed to generate cards: ${error.message}`,
       };
@@ -131,7 +131,7 @@ export async function generateCardsForDeckAction(
  */
 export async function checkAIConfigured() {
   return {
-    configured: !!process.env.GEMINI_API_KEY,
+    configured: !!process.env.OPENAI_API_KEY,
   };
 }
 

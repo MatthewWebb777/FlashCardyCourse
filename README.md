@@ -1,6 +1,6 @@
 # 🎓 FlashCardy Course
 
-A modern, AI-powered flashcard learning platform built with Next.js 15, featuring **free AI card generation** powered by Google Gemini.
+A modern, AI-powered flashcard learning platform built with Next.js 15, featuring **AI card generation** powered by OpenAI.
 
 ## ✨ Features
 
@@ -19,7 +19,7 @@ A modern, AI-powered flashcard learning platform built with Next.js 15, featurin
 - Node.js 18+ installed
 - A free [Neon Database](https://neon.tech) account
 - A free [Clerk](https://clerk.com) account
-- A free [Google AI Studio](https://aistudio.google.com) API key
+- An [OpenAI API](https://platform.openai.com) key
 
 ### Installation
 
@@ -46,8 +46,8 @@ DATABASE_URL=your_neon_database_url_here
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 CLERK_SECRET_KEY=your_clerk_secret_key
 
-# Google Gemini AI (Free!)
-GEMINI_API_KEY=your_gemini_api_key
+# OpenAI API
+OPENAI_API_KEY=your_openai_api_key
 ```
 
 4. **Set up the database**
@@ -64,16 +64,17 @@ Open [http://localhost:3000](http://localhost:3000) to see your app! 🎉
 
 ## 🤖 AI Card Generation Setup
 
-Get your **FREE** Google Gemini API key in 2 minutes:
+Get your OpenAI API key:
 
-1. Visit [Google AI Studio](https://aistudio.google.com/app/apikey)
-2. Sign in and click "Get API Key"
-3. Add to `.env.local`: `GEMINI_API_KEY=your_key`
-4. Restart dev server
+1. Visit [OpenAI Platform](https://platform.openai.com/api-keys)
+2. Sign up or log in
+3. Create a new API key
+4. Add to `.env.local`: `OPENAI_API_KEY=sk-your_key_here`
+5. Restart dev server
 
-**Free Tier:** 1,500 card generations per day!
+**Model:** Uses GPT-3.5-turbo (~$0.002 per 1K tokens)
 
-See [AI_SETUP.md](./AI_SETUP.md) for detailed instructions and tips.
+See [OPENAI_MIGRATION_COMPLETE.md](./OPENAI_MIGRATION_COMPLETE.md) for detailed setup and troubleshooting.
 
 ## 📖 Usage
 

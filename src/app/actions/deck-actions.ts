@@ -95,6 +95,7 @@ export async function deleteDeckAction(deckId: number) {
     }
     
     // Delete the deck using query helper
+    // Note: All associated cards are automatically deleted via cascade delete (schema.ts)
     await deleteDeck(deckId);
     
     // Revalidate the dashboard to remove the deleted deck

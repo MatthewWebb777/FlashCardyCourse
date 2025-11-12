@@ -4,6 +4,17 @@ import { useState } from "react";
 import { Pencil, Trash2, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { updateCardAction, deleteCardAction, type CardInput } from "@/app/actions/card-actions";
 
 interface CardItemProps {
@@ -18,6 +29,7 @@ interface CardItemProps {
 export function CardItem({ card }: CardItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editData, setEditData] = useState<CardInput>({
@@ -53,12 +65,14 @@ export function CardItem({ card }: CardItemProps) {
     setIsSaving(false);
   };
 
-  const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this card? This action cannot be undone.")) {
-      return;
-    }
+  const handleDeleteClick = () => {
+    setShowDeleteDialog(true);
+  };
 
+  const handleConfirmDelete = async () => {
     setIsDeleting(true);
+    setShowDeleteDialog(false);
+    
     const result = await deleteCardAction(card.id, card.deckId);
 
     if (!result.success) {
@@ -140,16 +154,42 @@ export function CardItem({ card }: CardItemProps) {
         >
           <Pencil className="h-4 w-4" />
         </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={handleDelete}
-          disabled={isDeleting}
-          className="h-8 w-8 text-muted-foreground hover:text-destructive"
-          aria-label="Delete card"
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        
+        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleDeleteClick}
+              disabled={isDeleting}
+              className="h-8 w-8 text-muted-foreground hover:text-destructive"
+              aria-label="Delete card"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Card?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete this card? This action cannot be undone.
+              </AlertDialogDescription>
+              <div className="mt-4 p-4 border rounded-lg bg-gray-100 dark:bg-gray-800">
+                <p className="text-sm font-medium mb-1 text-gray-900 dark:text-gray-100">Front:</p>
+                <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-2">{card.front}</p>
+              </div>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleConfirmDelete}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Delete Card
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6 pr-20">

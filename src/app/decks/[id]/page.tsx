@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { notFound } from "next/navigation";
 import { SortableCardList } from "./sortable-card-list";
 import { DeckHeader } from "./deck-header";
+import { GenerateCardsButton } from "./generate-cards-button";
 
 interface DeckPageProps {
   params: Promise<{ id: string }>;
@@ -63,11 +64,21 @@ export default async function DeckPage({ params }: DeckPageProps) {
           </div>
         </div>
 
-        <div className="mb-4 flex justify-between items-center">
-          <h2 className="text-2xl font-semibold">Cards</h2>
-          <Button variant="outline" asChild>
-            <Link href={`/decks/${deck.id}/cards/new`}>Add Card</Link>
-          </Button>
+        <div className="mb-4">
+          <div className="flex justify-between items-center mb-2">
+            <h2 className="text-2xl font-semibold">Cards</h2>
+            <div className="flex gap-2 items-start">
+              <GenerateCardsButton 
+                deckId={deck.id} 
+                deckTitle={deck.title}
+                deckDescription={deck.description}
+                count={20} 
+              />
+              <Button variant="outline" asChild>
+                <Link href={`/decks/${deck.id}/cards/new`}>Add Card</Link>
+              </Button>
+            </div>
+          </div>
         </div>
 
         {deckCards.length === 0 ? (
